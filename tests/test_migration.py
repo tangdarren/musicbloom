@@ -33,6 +33,8 @@ def test_initial_migration_creates_schema(tmp_path: Path) -> None:
     assert "reward_claims" in tables
     assert "spotify_connections" in tables
     assert "favorite_tracks" in tables
+    assert "playlists" in tables
+    assert "playlist_tracks" in tables
 
     command.downgrade(alembic_cfg, "base")
     inspector = inspect(engine)
