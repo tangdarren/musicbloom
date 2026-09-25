@@ -196,6 +196,25 @@ export const apiClient = {
     ),
   removeFavorite: (trackId: string) =>
     apiDelete<void>(`/api/v1/favorites/${trackId}`),
+  getPlaylists: () =>
+    apiGet<import("./types").PlaylistsResponse>("/api/v1/playlists"),
+  createPlaylist: (name: string) =>
+    apiPost<import("./types").PlaylistDetail>("/api/v1/playlists", { name }),
+  getPlaylist: (playlistId: number) =>
+    apiGet<import("./types").PlaylistDetail>(`/api/v1/playlists/${playlistId}`),
+  renamePlaylist: (playlistId: number, name: string) =>
+    apiPut<import("./types").PlaylistDetail>(`/api/v1/playlists/${playlistId}`, {
+      name,
+    }),
+  deletePlaylist: (playlistId: number) =>
+    apiDelete<void>(`/api/v1/playlists/${playlistId}`),
+  addPlaylistTrack: (playlistId: number, trackId: string) =>
+    apiPost<import("./types").PlaylistTrackItem>(
+      `/api/v1/playlists/${playlistId}/tracks`,
+      { track_id: trackId },
+    ),
+  removePlaylistTrack: (playlistId: number, trackId: string) =>
+    apiDelete<void>(`/api/v1/playlists/${playlistId}/tracks/${trackId}`),
   getGarden: () => apiGet<import("./gardenTypes").GardenState>("/api/v1/garden"),
   getDecorations: () =>
     apiGet<import("./gardenTypes").DecorationCatalogEntry[]>(

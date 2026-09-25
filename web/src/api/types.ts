@@ -159,6 +159,37 @@ export interface FavoritesResponse {
   items: FavoriteTrackItem[];
 }
 
+export interface PlaylistTrackItem {
+  id: number;
+  track_id: string;
+  title: string;
+  artist_name: string;
+  artwork: TrackArtwork;
+  duration_ms: number;
+  playable_in_demo_mode: boolean;
+  position: number;
+}
+
+export interface PlaylistSummary {
+  id: number;
+  name: string;
+  track_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PlaylistDetail {
+  id: number;
+  name: string;
+  tracks: PlaylistTrackItem[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PlaylistsResponse {
+  items: PlaylistSummary[];
+}
+
 export class ApiError extends Error {
   readonly status: number;
   readonly body: string;

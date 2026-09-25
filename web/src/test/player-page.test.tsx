@@ -87,6 +87,7 @@ describe("VisualPlayer", () => {
       total_pages: 1,
     });
     vi.spyOn(apiClient, "getFavorites").mockResolvedValue({ items: [] });
+    vi.spyOn(apiClient, "getPlaylists").mockResolvedValue({ items: [] });
     vi.spyOn(apiClient, "submitListeningEvent").mockResolvedValue({
       id: 1,
       idempotency_key: "demo",
@@ -111,6 +112,7 @@ describe("VisualPlayer", () => {
 
     expect(await screen.findByText("Morning Dew Waltz")).toBeInTheDocument();
     expect(screen.getByText("Sunbeam Carousel")).toBeInTheDocument();
+    expect(await screen.findByText(/No bloom lists yet/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Queue Morning Dew Waltz" }));
 

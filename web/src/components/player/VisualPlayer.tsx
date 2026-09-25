@@ -3,6 +3,7 @@ import { LoadingState } from "../LoadingState";
 import { useFavorites } from "../../player/useFavorites";
 import { usePlayer } from "../../player/usePlayer";
 import { AudioVisualizer } from "./AudioVisualizer";
+import { BloomListsSection } from "./BloomListsSection";
 import { BloomMixPanel } from "./BloomMixPanel";
 import { DemoModeBanner } from "./DemoModeBanner";
 import { FavoritesPanel } from "./FavoritesPanel";
@@ -135,6 +136,15 @@ export function VisualPlayer() {
             isError={favoritesError}
             isToggling={isToggling}
             onToggleFavorite={toggleFavorite}
+            onPlay={(trackId) => {
+              void playTrack(trackId);
+            }}
+            onQueue={(trackId) => {
+              void enqueueTrack(trackId);
+            }}
+          />
+          <BloomListsSection
+            tracks={tracks}
             onPlay={(trackId) => {
               void playTrack(trackId);
             }}

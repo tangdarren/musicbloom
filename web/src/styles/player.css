@@ -663,6 +663,7 @@
 
 .track-browser__actions button,
 .favorites-panel__actions button,
+.bloom-lists-panel button,
 .queue-list__item button {
   border: 1px solid var(--color-border);
   background: #fff;
@@ -674,6 +675,7 @@
 
 .track-browser__actions button:focus-visible,
 .favorites-panel__actions button:focus-visible,
+.bloom-lists-panel button:focus-visible,
 .queue-list__item button:focus-visible,
 .favorite-toggle:focus-visible {
   outline: 2px solid var(--color-primary-strong);
@@ -682,6 +684,7 @@
 
 .track-browser__actions button:disabled,
 .favorites-panel__actions button:disabled,
+.bloom-lists-panel button:disabled,
 .favorite-toggle:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -762,6 +765,115 @@
 }
 
 .favorites-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+}
+
+.bloom-lists-panel {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  min-width: 0;
+}
+
+.bloom-lists-panel__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.bloom-lists-panel__form label {
+  flex: 1 0 100%;
+}
+
+.bloom-lists-panel__form input,
+.bloom-lists-panel__form select {
+  flex: 1 1 10rem;
+  min-height: var(--touch-min);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  background: #fff;
+  color: inherit;
+}
+
+.bloom-lists-panel__lists,
+.bloom-lists-panel__tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bloom-lists-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.bloom-lists-panel__row button[aria-pressed="true"] {
+  background: #eef8f0;
+  border-color: #9dcfab;
+  color: #2f6b45;
+}
+
+.bloom-lists-panel__detail {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.bloom-lists-panel__detail h4 {
+  margin: 0;
+}
+
+.bloom-lists-panel__track {
+  display: grid;
+  gap: 0.75rem;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+}
+
+.bloom-lists-panel__artwork {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #c8e6c9, #fff3c4);
+  color: #2f6b45;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.bloom-lists-panel__artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bloom-lists-panel__meta {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.bloom-lists-panel__meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bloom-lists-panel__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;

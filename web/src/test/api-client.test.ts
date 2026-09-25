@@ -159,6 +159,108 @@ describe("api client", () => {
       expect.objectContaining({ method: "DELETE" }),
     );
   });
+
+  it("manages bloom lists", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => JSON.stringify({ items: [] }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(apiClient.getPlaylists()).resolves.toEqual({ items: [] });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/playlists",
+      expect.any(Object),
+    );
+
+    const detail = {
+      id: 4,
+      name: "Dawn Chorus",
+      tracks: [],
+      created_at: "2026-08-01T18:00:00Z",
+      updated_at: "2026-08-01T18:00:00Z",
+    };
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      text: async () => JSON.stringify(detail),
+    });
+    await apiClient.createPlaylist("Dawn Chorus");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/playlists",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ name: "Dawn Chorus" }),
+      }),
+    );
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      text: async () => JSON.stringify(detail),
+    });
+    await apiClient.getPlaylist(4);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/playlists/4",
+      expect.any(Object),
+    );
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      text: async () => JSON.stringify({ ...detail, name: "Evening Moss" }),
+    });
+    await apiClient.renamePlaylist(4, "Evening Moss");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/playlists/4",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({ name: "Evening Moss" }),
+      }),
+    );
+
+    const track = {
+      id: 9,
+      track_id: "demo-track-001",
+      title: "Morning Dew Waltz",
+      artist_name: "Petal & Pine",
+      artwork: { local_path: "/static/demo/artwork/morning-dew-waltz.png" },
+      duration_ms: 184000,
+      playable_in_demo_mode: true,
+      position: 0,
+    };
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      text: async () => JSON.stringify(track),
+    });
+    await apiClient.addPlaylistTrack(4, "demo-track-001");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/playlists/4/tracks",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ track_id: "demo-track-001" }),
+      }),
+    );
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 204,
+      text: async () => "",
+    });
+    await apiClient.removePlaylistTrack(4, "demo-track-001");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/playlists/4/tracks/demo-track-001",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 204,
+      text: async () => "",
+    });
+    await apiClient.deletePlaylist(4);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/playlists/4",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+  });
 });
 
 describe("media helpers", () => {
