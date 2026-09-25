@@ -37,6 +37,7 @@ from musicbloom.repositories.melody_points_transaction import (
     MelodyPointsTransactionRepository,
 )
 from musicbloom.repositories.player import PlayerSessionRepository
+from musicbloom.repositories.playlist import PlaylistRepository
 from musicbloom.repositories.quest_progress import QuestProgressRepository
 from musicbloom.repositories.reward_claim import RewardClaimRepository
 from musicbloom.repositories.spotify_connection import SpotifyConnectionRepository
@@ -47,6 +48,7 @@ from musicbloom.services.devops import DevOpsService
 from musicbloom.services.favorites import FavoritesService
 from musicbloom.services.garden import GardenService
 from musicbloom.services.player import PlayerService
+from musicbloom.services.playlists import PlaylistsService
 from musicbloom.services.progression import ProgressionService
 from musicbloom.services.quest_achievement import QuestAchievementService
 from musicbloom.services.spotify_auth import SpotifyAuthService
@@ -172,6 +174,22 @@ def get_favorites_service(
 
 
 FavoritesServiceDep = Annotated[FavoritesService, Depends(get_favorites_service)]
+
+
+def get_playlists_service(
+    db: Annotated[Session, Depends(get_db)],
+    catalog_service: Annotated[CatalogService, Depends(get_catalog_service)],
+) -> PlaylistsService:
+    """Return bloom list service scoped to the demo user."""
+    demo_user = get_demo_user(db)
+    return PlaylistsService(
+        user_id=demo_user.id,
+        catalog_service=catalog_service,
+        playlist_repository=PlaylistRepository(db),
+    )
+
+
+PlaylistsServiceDep = Annotated[PlaylistsService, Depends(get_playlists_service)]
 
 
 def get_garden_service(

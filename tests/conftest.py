@@ -26,6 +26,8 @@ from musicbloom.db.models.favorite_track import FavoriteTrack
 from musicbloom.db.models.listening_event import ListeningEvent
 from musicbloom.db.models.melody_points_transaction import MelodyPointsTransaction
 from musicbloom.db.models.player_session import PlayerSessionRecord
+from musicbloom.db.models.playlist import Playlist
+from musicbloom.db.models.playlist_track import PlaylistTrack
 from musicbloom.db.models.quest_progress import QuestProgress
 from musicbloom.db.models.reward_claim import RewardClaim
 from musicbloom.db.models.spotify_connection import SpotifyConnectionRecord
@@ -149,6 +151,8 @@ def _reset_demo_progression_state(factory: sessionmaker[Session]) -> None:
             DecorationUnlockRecord,
             EquippedDecoration,
             FavoriteTrack,
+            PlaylistTrack,
+            Playlist,
             SpotifyConnectionRecord,
             QuestProgress,
             AchievementProgress,
