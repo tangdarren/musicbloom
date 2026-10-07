@@ -35,6 +35,7 @@ def test_initial_migration_creates_schema(tmp_path: Path) -> None:
     assert "favorite_tracks" in tables
     assert "playlists" in tables
     assert "playlist_tracks" in tables
+    assert "track_notes" in tables
 
     command.downgrade(alembic_cfg, "base")
     inspector = inspect(engine)

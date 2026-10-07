@@ -32,6 +32,7 @@ from musicbloom.db.models.quest_progress import QuestProgress
 from musicbloom.db.models.reward_claim import RewardClaim
 from musicbloom.db.models.spotify_connection import SpotifyConnectionRecord
 from musicbloom.db.models.track_listening_state import TrackListeningState
+from musicbloom.db.models.track_note import TrackNote
 from musicbloom.db.models.user_progress import UserProgress
 from musicbloom.db.session import create_test_database_engine, get_db
 from musicbloom.dependencies import get_settings
@@ -151,6 +152,7 @@ def _reset_demo_progression_state(factory: sessionmaker[Session]) -> None:
             DecorationUnlockRecord,
             EquippedDecoration,
             FavoriteTrack,
+            TrackNote,
             PlaylistTrack,
             Playlist,
             SpotifyConnectionRecord,
