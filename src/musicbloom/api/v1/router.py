@@ -10,6 +10,7 @@ from musicbloom.api.v1.routes.favorites import router as favorites_router
 from musicbloom.api.v1.routes.garden import router as garden_router
 from musicbloom.api.v1.routes.history import router as history_router
 from musicbloom.api.v1.routes.listening import router as listening_router
+from musicbloom.api.v1.routes.notes import router as notes_router
 from musicbloom.api.v1.routes.player import router as player_router
 from musicbloom.api.v1.routes.playlists import router as playlists_router
 from musicbloom.api.v1.routes.progress import router as progress_router
@@ -28,6 +29,7 @@ router.include_router(listening_router)
 router.include_router(history_router)
 router.include_router(favorites_router)
 router.include_router(playlists_router)
+router.include_router(notes_router)
 router.include_router(progress_router)
 router.include_router(quests_router)
 router.include_router(garden_router)

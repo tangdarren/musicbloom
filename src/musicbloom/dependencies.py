@@ -42,11 +42,13 @@ from musicbloom.repositories.quest_progress import QuestProgressRepository
 from musicbloom.repositories.reward_claim import RewardClaimRepository
 from musicbloom.repositories.spotify_connection import SpotifyConnectionRepository
 from musicbloom.repositories.track_listening_state import TrackListeningStateRepository
+from musicbloom.repositories.track_note import TrackNoteRepository
 from musicbloom.repositories.user_progress import UserProgressRepository
 from musicbloom.services.catalog import CatalogService
 from musicbloom.services.devops import DevOpsService
 from musicbloom.services.favorites import FavoritesService
 from musicbloom.services.garden import GardenService
+from musicbloom.services.notes import NotesService
 from musicbloom.services.player import PlayerService
 from musicbloom.services.playlists import PlaylistsService
 from musicbloom.services.progression import ProgressionService
@@ -190,6 +192,22 @@ def get_playlists_service(
 
 
 PlaylistsServiceDep = Annotated[PlaylistsService, Depends(get_playlists_service)]
+
+
+def get_notes_service(
+    db: Annotated[Session, Depends(get_db)],
+    catalog_service: Annotated[CatalogService, Depends(get_catalog_service)],
+) -> NotesService:
+    """Return bloom note service scoped to the demo user."""
+    demo_user = get_demo_user(db)
+    return NotesService(
+        user_id=demo_user.id,
+        catalog_service=catalog_service,
+        note_repository=TrackNoteRepository(db),
+    )
+
+
+NotesServiceDep = Annotated[NotesService, Depends(get_notes_service)]
 
 
 def get_garden_service(
