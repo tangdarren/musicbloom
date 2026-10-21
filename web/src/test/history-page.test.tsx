@@ -48,6 +48,7 @@ function renderHistory() {
 describe("HistoryPage", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(apiClient, "getNotes").mockResolvedValue({ items: [] });
   });
 
   it("shows an empty state when there is no listening history", async () => {
@@ -93,6 +94,47 @@ describe("HistoryPage", () => {
     expect(
       await screen.findByText("Gathering recent blooms"),
     ).toBeInTheDocument();
+  });
+
+  it("shows a saved bloom note beside the matching track", async () => {
+    vi.spyOn(apiClient, "getRecentBlooms").mockResolvedValue({
+      items: bloomItems,
+    });
+    vi.spyOn(apiClient, "getNotes").mockResolvedValue({
+      items: [
+        {
+          id: 9,
+          track_id: "demo-track-001",
+          title: "Morning Dew Waltz",
+          artist_name: "Petal & Pine",
+          artwork: { local_path: "/static/demo/artwork/morning-dew-waltz.png" },
+          body: "First light in the greenhouse.",
+          updated_at: "2026-08-01T16:06:00Z",
+        },
+      ],
+    });
+
+    renderHistory();
+
+    expect(
+      await screen.findAllByText("First light in the greenhouse."),
+    ).toHaveLength(2);
+    const carousel = screen.getByText("Sunbeam Carousel").closest("li");
+    expect(carousel).not.toHaveTextContent("First light in the greenhouse.");
+  });
+
+  it("keeps listening history when bloom notes fail to load", async () => {
+    vi.spyOn(apiClient, "getRecentBlooms").mockResolvedValue({
+      items: bloomItems,
+    });
+    vi.spyOn(apiClient, "getNotes").mockRejectedValue(new Error("notes down"));
+
+    renderHistory();
+
+    expect(await screen.findByText("Sunbeam Carousel")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /bloom notes could not be loaded/i,
+    );
   });
 
   it("shows an error state when the history request fails", async () => {

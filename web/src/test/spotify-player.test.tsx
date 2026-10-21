@@ -85,6 +85,7 @@ describe("Spotify playback integration", () => {
     });
     vi.spyOn(apiClient, "getFavorites").mockResolvedValue({ items: [] });
     vi.spyOn(apiClient, "getPlaylists").mockResolvedValue({ items: [] });
+    vi.spyOn(apiClient, "getNotes").mockResolvedValue({ items: [] });
   });
 
   it("keeps demo mode active by default", async () => {

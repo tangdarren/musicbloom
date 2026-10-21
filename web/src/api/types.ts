@@ -159,6 +159,20 @@ export interface FavoritesResponse {
   items: FavoriteTrackItem[];
 }
 
+export interface TrackNoteItem {
+  id: number;
+  track_id: string;
+  title: string;
+  artist_name: string;
+  artwork: TrackArtwork;
+  body: string;
+  updated_at: string;
+}
+
+export interface TrackNotesResponse {
+  items: TrackNoteItem[];
+}
+
 export interface PlaylistTrackItem {
   id: number;
   track_id: string;

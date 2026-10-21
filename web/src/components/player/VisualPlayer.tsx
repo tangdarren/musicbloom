@@ -1,10 +1,12 @@
 import { InlineAlert } from "../InlineAlert";
 import { LoadingState } from "../LoadingState";
+import { useBloomNotes } from "../../player/useBloomNotes";
 import { useFavorites } from "../../player/useFavorites";
 import { usePlayer } from "../../player/usePlayer";
 import { AudioVisualizer } from "./AudioVisualizer";
 import { BloomListsSection } from "./BloomListsSection";
 import { BloomMixPanel } from "./BloomMixPanel";
+import { BloomNoteEditor } from "./BloomNoteEditor";
 import { DemoModeBanner } from "./DemoModeBanner";
 import { FavoritesPanel } from "./FavoritesPanel";
 import { NowPlaying } from "./NowPlaying";
@@ -47,6 +49,15 @@ export function VisualPlayer() {
     toggleFavorite,
     isToggling,
   } = useFavorites();
+  const {
+    isLoading: notesLoading,
+    isError: notesError,
+    noteFor,
+    saveNote,
+    deleteNote,
+    isSaving: isSavingNote,
+    actionError: noteActionError,
+  } = useBloomNotes();
 
   if (isLoading) {
     return <LoadingState label="Loading visual player" />;
@@ -62,6 +73,9 @@ export function VisualPlayer() {
 
   const durationMs = activeTrack?.duration_ms ?? 0;
   const accent = activeTrack?.accent_theme.primary ?? "#5fae79";
+  const savedNoteBody = activeTrack
+    ? (noteFor(activeTrack.track_id)?.body ?? "")
+    : "";
 
   return (
     <div className="visual-player">
@@ -74,6 +88,24 @@ export function VisualPlayer() {
             positionMs={localPositionMs}
             audioError={audioError}
           />
+
+          {activeTrack ? (
+            <BloomNoteEditor
+              key={`${activeTrack.track_id}:${savedNoteBody}`}
+              trackTitle={activeTrack.title}
+              savedBody={savedNoteBody}
+              isLoading={notesLoading}
+              isError={notesError}
+              isSaving={isSavingNote}
+              actionError={noteActionError}
+              onSave={(body) => {
+                saveNote(activeTrack.track_id, body);
+              }}
+              onClear={() => {
+                deleteNote(activeTrack.track_id);
+              }}
+            />
+          ) : null}
 
           <AudioVisualizer
             analyser={analyser}

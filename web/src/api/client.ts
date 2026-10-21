@@ -196,6 +196,15 @@ export const apiClient = {
     ),
   removeFavorite: (trackId: string) =>
     apiDelete<void>(`/api/v1/favorites/${trackId}`),
+  getNotes: () => apiGet<import("./types").TrackNotesResponse>("/api/v1/notes"),
+  getNote: (trackId: string) =>
+    apiGet<import("./types").TrackNoteItem>(`/api/v1/notes/${trackId}`),
+  saveNote: (trackId: string, body: string) =>
+    apiPut<import("./types").TrackNoteItem>(`/api/v1/notes/${trackId}`, {
+      body,
+    }),
+  deleteNote: (trackId: string) =>
+    apiDelete<void>(`/api/v1/notes/${trackId}`),
   getPlaylists: () =>
     apiGet<import("./types").PlaylistsResponse>("/api/v1/playlists"),
   createPlaylist: (name: string) =>

@@ -160,6 +160,60 @@ describe("api client", () => {
     );
   });
 
+  it("manages bloom notes", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => JSON.stringify({ items: [] }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(apiClient.getNotes()).resolves.toEqual({ items: [] });
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/notes", expect.any(Object));
+
+    const note = {
+      id: 3,
+      track_id: "demo-track-001",
+      title: "Morning Dew Waltz",
+      artist_name: "Petal & Pine",
+      artwork: { local_path: "/static/demo/artwork/morning-dew-waltz.png" },
+      body: "First light in the greenhouse.",
+      updated_at: "2026-08-01T18:00:00Z",
+    };
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      text: async () => JSON.stringify(note),
+    });
+    await expect(apiClient.getNote("demo-track-001")).resolves.toEqual(note);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/notes/demo-track-001",
+      expect.any(Object),
+    );
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      text: async () => JSON.stringify(note),
+    });
+    await apiClient.saveNote("demo-track-001", note.body);
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/notes/demo-track-001",
+      expect.objectContaining({
+        method: "PUT",
+        body: JSON.stringify({ body: note.body }),
+      }),
+    );
+
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 204,
+      text: async () => "",
+    });
+    await apiClient.deleteNote("demo-track-001");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/notes/demo-track-001",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+  });
+
   it("manages bloom lists", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

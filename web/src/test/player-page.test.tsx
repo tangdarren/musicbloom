@@ -88,6 +88,7 @@ describe("VisualPlayer", () => {
     });
     vi.spyOn(apiClient, "getFavorites").mockResolvedValue({ items: [] });
     vi.spyOn(apiClient, "getPlaylists").mockResolvedValue({ items: [] });
+    vi.spyOn(apiClient, "getNotes").mockResolvedValue({ items: [] });
     vi.spyOn(apiClient, "submitListeningEvent").mockResolvedValue({
       id: 1,
       idempotency_key: "demo",
@@ -233,5 +234,70 @@ describe("VisualPlayer", () => {
         name: "Remove Morning Dew Waltz from favorites",
       })[0],
     ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("saves and removes a bloom note for the playing track", async () => {
+    vi.spyOn(apiClient, "play").mockResolvedValue(buildSession(buildActiveTrack()));
+    const saveSpy = vi.spyOn(apiClient, "saveNote").mockResolvedValue({
+      id: 4,
+      track_id: demoTrack.id,
+      title: demoTrack.title,
+      artist_name: demoTrack.artist_name,
+      artwork: demoTrack.artwork,
+      body: "First light in the greenhouse.",
+      updated_at: "2026-08-01T18:00:00Z",
+    });
+    const deleteSpy = vi.spyOn(apiClient, "deleteNote").mockResolvedValue(undefined);
+    vi.spyOn(apiClient, "getNotes").mockImplementation(async () => {
+      if (deleteSpy.mock.calls.length > 0) {
+        return { items: [] };
+      }
+      if (saveSpy.mock.calls.length > 0) {
+        return {
+          items: [
+            {
+              id: 4,
+              track_id: demoTrack.id,
+              title: demoTrack.title,
+              artist_name: demoTrack.artist_name,
+              artwork: demoTrack.artwork,
+              body: "First light in the greenhouse.",
+              updated_at: "2026-08-01T18:00:00Z",
+            },
+          ],
+        };
+      }
+      return { items: [] };
+    });
+
+    const user = userEvent.setup();
+    renderPlayer();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Play Morning Dew Waltz" }),
+    );
+
+    const noteField = await screen.findByRole("textbox", { name: "Bloom note" });
+    await user.type(noteField, "First light in the greenhouse.");
+    await user.click(screen.getByRole("button", { name: "Save note" }));
+
+    await waitFor(() => {
+      expect(saveSpy).toHaveBeenCalledWith(
+        "demo-track-001",
+        "First light in the greenhouse.",
+      );
+    });
+    expect(screen.getByRole("textbox", { name: "Bloom note" })).toHaveValue(
+      "First light in the greenhouse.",
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Remove note" }));
+
+    await waitFor(() => {
+      expect(deleteSpy).toHaveBeenCalledWith("demo-track-001");
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("textbox", { name: "Bloom note" })).toHaveValue("");
+    });
   });
 });

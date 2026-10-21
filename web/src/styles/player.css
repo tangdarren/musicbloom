@@ -87,6 +87,47 @@
   color: var(--color-text-muted);
 }
 
+.bloom-note {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.bloom-note__heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.bloom-note__heading label {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.bloom-note__hint {
+  margin: 0;
+}
+
+.bloom-note textarea {
+  width: 100%;
+  min-height: 5.5rem;
+  resize: vertical;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  background: #fff;
+  color: inherit;
+}
+
+.bloom-note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .tag-row {
   display: flex;
   flex-wrap: wrap;

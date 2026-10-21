@@ -7,6 +7,7 @@ import { EmptyState } from "../components/EmptyState";
 import { InlineAlert } from "../components/InlineAlert";
 import { LoadingState } from "../components/LoadingState";
 import { PageCard } from "../components/PageCard";
+import { BLOOM_NOTES_QUERY_KEY } from "../player/useBloomNotes";
 
 const RECENT_BLOOMS_KEY = ["history", "recent"] as const;
 
@@ -85,7 +86,13 @@ function groupByDate(items: RecentBloomItem[]): Array<{
   }));
 }
 
-function BloomHistoryItem({ item }: { item: RecentBloomItem }) {
+function BloomHistoryItem({
+  item,
+  note,
+}: {
+  item: RecentBloomItem;
+  note: string | null;
+}) {
   const artworkSrc = resolveMediaPath(item.artwork);
 
   return (
@@ -100,6 +107,7 @@ function BloomHistoryItem({ item }: { item: RecentBloomItem }) {
       <div className="recent-blooms__meta">
         <strong className="recent-blooms__title">{item.title}</strong>
         <span className="muted">{item.artist_name}</span>
+        {note ? <span className="recent-blooms__note">{note}</span> : null}
       </div>
       <div className="recent-blooms__status-block">
         <span
@@ -120,6 +128,13 @@ export function HistoryPage() {
     queryKey: RECENT_BLOOMS_KEY,
     queryFn: () => apiClient.getRecentBlooms(),
   });
+  const notesQuery = useQuery({
+    queryKey: BLOOM_NOTES_QUERY_KEY,
+    queryFn: () => apiClient.getNotes(),
+  });
+  const notesByTrack = new Map(
+    (notesQuery.data?.items ?? []).map((note) => [note.track_id, note.body]),
+  );
 
   const groups = useMemo(
     () => groupByDate(historyQuery.data?.items ?? []),
@@ -151,12 +166,21 @@ export function HistoryPage() {
 
       {historyQuery.isSuccess && groups.length > 0 ? (
         <div className="recent-blooms">
+          {notesQuery.isError ? (
+            <InlineAlert>
+              Listening history is here, but bloom notes could not be loaded.
+            </InlineAlert>
+          ) : null}
           {groups.map((group) => (
             <section key={group.key} className="recent-blooms__day">
               <h2 className="recent-blooms__day-heading">{group.heading}</h2>
               <ul className="recent-blooms__list">
                 {group.items.map((item) => (
-                  <BloomHistoryItem key={item.id} item={item} />
+                  <BloomHistoryItem
+                    key={item.id}
+                    item={item}
+                    note={notesByTrack.get(item.track_id) ?? null}
+                  />
                 ))}
               </ul>
             </section>
