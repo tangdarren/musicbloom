@@ -193,6 +193,7 @@ class ProgressionService:
                     title=track.title,
                     artist_name=track.artist_name,
                     artwork=track.artwork,
+                    playable_in_demo_mode=track.playable_in_demo_mode,
                     listening_status=self._listening_status_for_event(event.event_type),
                     occurred_at=event.occurred_at,
                 ),

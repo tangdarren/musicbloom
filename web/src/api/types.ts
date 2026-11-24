@@ -136,6 +136,7 @@ export interface RecentBloomItem {
   title: string;
   artist_name: string;
   artwork: TrackArtwork;
+  playable_in_demo_mode: boolean;
   listening_status: ListeningStatus;
   occurred_at: string;
 }

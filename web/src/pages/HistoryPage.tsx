@@ -1,5 +1,6 @@
-import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 
 import { apiClient, resolveMediaPath } from "../api/client";
 import type { ListeningStatus, RecentBloomItem } from "../api/types";
@@ -86,14 +87,30 @@ function groupByDate(items: RecentBloomItem[]): Array<{
   }));
 }
 
+function actionErrorMessage(error: unknown, action: "play" | "queue"): string {
+  if (error instanceof Error && error.message.trim()) {
+    return error.message;
+  }
+  return action === "play"
+    ? "Unable to play this track. Please try again."
+    : "Unable to queue this track. Please try again.";
+}
+
 function BloomHistoryItem({
   item,
   note,
+  isBusy,
+  onPlay,
+  onQueue,
 }: {
   item: RecentBloomItem;
   note: string | null;
+  isBusy: boolean;
+  onPlay: (trackId: string) => void;
+  onQueue: (trackId: string) => void;
 }) {
   const artworkSrc = resolveMediaPath(item.artwork);
+  const actionsDisabled = isBusy || !item.playable_in_demo_mode;
 
   return (
     <li className="recent-blooms__item">
@@ -119,11 +136,33 @@ function BloomHistoryItem({
           {formatTime(item.occurred_at)}
         </time>
       </div>
+      <div className="recent-blooms__actions">
+        <button
+          type="button"
+          aria-label={`Play ${item.title}`}
+          disabled={actionsDisabled}
+          onClick={() => onPlay(item.track_id)}
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          aria-label={`Queue ${item.title}`}
+          disabled={actionsDisabled}
+          onClick={() => onQueue(item.track_id)}
+        >
+          Queue
+        </button>
+      </div>
     </li>
   );
 }
 
 export function HistoryPage() {
+  const navigate = useNavigate();
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [queueFeedback, setQueueFeedback] = useState<string | null>(null);
+
   const historyQuery = useQuery({
     queryKey: RECENT_BLOOMS_KEY,
     queryFn: () => apiClient.getRecentBlooms(),
@@ -135,6 +174,39 @@ export function HistoryPage() {
   const notesByTrack = new Map(
     (notesQuery.data?.items ?? []).map((note) => [note.track_id, note.body]),
   );
+
+  const playMutation = useMutation({
+    mutationFn: (trackId: string) => apiClient.play(trackId),
+    onMutate: () => {
+      setActionError(null);
+      setQueueFeedback(null);
+    },
+    onSuccess: () => {
+      void navigate("/player");
+    },
+    onError: (error) => {
+      setActionError(actionErrorMessage(error, "play"));
+    },
+  });
+
+  const queueMutation = useMutation({
+    mutationFn: (trackId: string) => apiClient.queueTrack(trackId),
+    onMutate: () => {
+      setActionError(null);
+      setQueueFeedback(null);
+    },
+    onSuccess: (_session, trackId) => {
+      const title =
+        historyQuery.data?.items.find((item) => item.track_id === trackId)
+          ?.title ?? "Track";
+      setQueueFeedback(`Queued ${title}.`);
+    },
+    onError: (error) => {
+      setActionError(actionErrorMessage(error, "queue"));
+    },
+  });
+
+  const isBusy = playMutation.isPending || queueMutation.isPending;
 
   const groups = useMemo(
     () => groupByDate(historyQuery.data?.items ?? []),
@@ -171,6 +243,10 @@ export function HistoryPage() {
               Listening history is here, but bloom notes could not be loaded.
             </InlineAlert>
           ) : null}
+          {actionError ? <InlineAlert>{actionError}</InlineAlert> : null}
+          {queueFeedback ? (
+            <InlineAlert role="status">{queueFeedback}</InlineAlert>
+          ) : null}
           {groups.map((group) => (
             <section key={group.key} className="recent-blooms__day">
               <h2 className="recent-blooms__day-heading">{group.heading}</h2>
@@ -180,6 +256,13 @@ export function HistoryPage() {
                     key={item.id}
                     item={item}
                     note={notesByTrack.get(item.track_id) ?? null}
+                    isBusy={isBusy}
+                    onPlay={(trackId) => {
+                      playMutation.mutate(trackId);
+                    }}
+                    onQueue={(trackId) => {
+                      queueMutation.mutate(trackId);
+                    }}
                   />
                 ))}
               </ul>

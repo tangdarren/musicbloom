@@ -1,4 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { apiClient } from "../api/client";
@@ -14,6 +16,7 @@ const bloomItems: RecentBloomItem[] = [
     title: "Sunbeam Carousel",
     artist_name: "Greenhouse Quartet",
     artwork: { local_path: "/static/demo/artwork/sunbeam-carousel.png" },
+    playable_in_demo_mode: true,
     listening_status: "skipped",
     occurred_at: "2026-08-01T18:30:00Z",
   },
@@ -23,6 +26,7 @@ const bloomItems: RecentBloomItem[] = [
     title: "Morning Dew Waltz",
     artist_name: "Petal & Pine",
     artwork: { local_path: "/static/demo/artwork/morning-dew-waltz.png" },
+    playable_in_demo_mode: true,
     listening_status: "completed",
     occurred_at: "2026-08-01T16:05:00Z",
   },
@@ -32,15 +36,21 @@ const bloomItems: RecentBloomItem[] = [
     title: "Morning Dew Waltz",
     artist_name: "Petal & Pine",
     artwork: { local_path: "/static/demo/artwork/morning-dew-waltz.png" },
+    playable_in_demo_mode: true,
     listening_status: "played",
     occurred_at: "2026-07-31T21:10:00Z",
   },
 ];
 
-function renderHistory() {
+function renderHistory(initialEntry = "/history") {
   return render(
     <QueryProvider client={createTestQueryClient()}>
-      <HistoryPage />
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <Routes>
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/player" element={<div>Player studio</div>} />
+        </Routes>
+      </MemoryRouter>
     </QueryProvider>,
   );
 }
@@ -147,5 +157,77 @@ describe("HistoryPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       /Unable to load listening history/i,
     );
+  });
+
+  it("plays a recent bloom and opens the player", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(apiClient, "getRecentBlooms").mockResolvedValue({
+      items: bloomItems,
+    });
+    const playSpy = vi.spyOn(apiClient, "play").mockResolvedValue({
+      state: "playing",
+      active_track: null,
+      queue: [],
+      queue_index: null,
+      volume: { level: 0.8 },
+      shuffle: false,
+      repeat_mode: "off",
+    });
+
+    renderHistory();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Play Sunbeam Carousel" }),
+    );
+
+    expect(playSpy).toHaveBeenCalledWith("demo-track-002");
+    expect(await screen.findByText("Player studio")).toBeInTheDocument();
+  });
+
+  it("queues a recent bloom and shows confirmation", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(apiClient, "getRecentBlooms").mockResolvedValue({
+      items: bloomItems,
+    });
+    const queueSpy = vi.spyOn(apiClient, "queueTrack").mockResolvedValue({
+      state: "stopped",
+      active_track: null,
+      queue: [],
+      queue_index: null,
+      volume: { level: 0.8 },
+      shuffle: false,
+      repeat_mode: "off",
+    });
+
+    renderHistory();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Queue Sunbeam Carousel" }),
+    );
+
+    expect(queueSpy).toHaveBeenCalledWith("demo-track-002");
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /Queued Sunbeam Carousel/i,
+    );
+  });
+
+  it("disables play and queue for tracks that are not demo-playable", async () => {
+    vi.spyOn(apiClient, "getRecentBlooms").mockResolvedValue({
+      items: [
+        {
+          ...bloomItems[0]!,
+          playable_in_demo_mode: false,
+        },
+      ],
+    });
+
+    renderHistory();
+
+    expect(
+      await screen.findByRole("button", { name: "Play Sunbeam Carousel" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Queue Sunbeam Carousel" }),
+    ).toBeDisabled();
   });
 });

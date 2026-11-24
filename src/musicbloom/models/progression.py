@@ -152,6 +152,9 @@ class RecentBloomItem(BaseModel):
     title: str = Field(description="Track title")
     artist_name: str = Field(description="Track artist name")
     artwork: TrackArtwork = Field(description="Track artwork")
+    playable_in_demo_mode: bool = Field(
+        description="Whether the track can be played or queued in demo mode",
+    )
     listening_status: ListeningStatus = Field(
         description="Played, completed, or skipped status for display",
     )

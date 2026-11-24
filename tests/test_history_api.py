@@ -107,6 +107,7 @@ def test_recent_blooms_returns_enriched_history_newest_first(
     assert items[1]["title"] == "Morning Dew Waltz"
     assert items[1]["artist_name"] == "Petal & Pine"
     assert items[1]["artwork"]["local_path"]
+    assert items[1]["playable_in_demo_mode"] is True
     assert "occurred_at" in items[1]
     assert all(item["listening_status"] != "progress" for item in items)
 
