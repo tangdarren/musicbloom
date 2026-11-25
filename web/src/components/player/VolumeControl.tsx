@@ -1,15 +1,58 @@
+import { useEffect, useId, useRef } from "react";
+
+const DEFAULT_UNMUTE_LEVEL = 0.8;
+
 interface VolumeControlProps {
   level: number;
   disabled?: boolean;
   onChange: (level: number) => void;
 }
 
-export function VolumeControl({ level, disabled = false, onChange }: VolumeControlProps) {
+export function VolumeControl({
+  level,
+  disabled = false,
+  onChange,
+}: VolumeControlProps) {
+  const sliderId = useId();
+  const lastAudibleLevelRef = useRef(
+    level > 0 ? level : DEFAULT_UNMUTE_LEVEL,
+  );
+  const muted = level <= 0;
+
+  useEffect(() => {
+    if (level > 0) {
+      lastAudibleLevelRef.current = level;
+    }
+  }, [level]);
+
+  const toggleMute = () => {
+    if (muted) {
+      onChange(lastAudibleLevelRef.current);
+      return;
+    }
+    lastAudibleLevelRef.current = level;
+    onChange(0);
+  };
+
   return (
     <div className="volume-control">
-      <label htmlFor="volume-control">Volume</label>
+      <label htmlFor={sliderId}>Volume</label>
+      <button
+        type="button"
+        className={
+          muted
+            ? "volume-control__mute is-muted"
+            : "volume-control__mute"
+        }
+        aria-pressed={muted}
+        aria-label={muted ? "Unmute volume" : "Mute volume"}
+        disabled={disabled}
+        onClick={toggleMute}
+      >
+        {muted ? "Unmute" : "Mute"}
+      </button>
       <input
-        id="volume-control"
+        id={sliderId}
         type="range"
         min={0}
         max={1}
@@ -17,7 +60,13 @@ export function VolumeControl({ level, disabled = false, onChange }: VolumeContr
         value={level}
         disabled={disabled}
         aria-valuetext={`${Math.round(level * 100)} percent`}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onChange={(event) => {
+          const next = Number(event.target.value);
+          if (next > 0) {
+            lastAudibleLevelRef.current = next;
+          }
+          onChange(next);
+        }}
       />
     </div>
   );
