@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { apiClient } from "../api/client";
@@ -8,6 +8,16 @@ import type { RecentBloomItem } from "../api/types";
 import { HistoryPage } from "../pages/HistoryPage";
 import { QueryProvider } from "../providers/QueryProvider";
 import { createTestQueryClient } from "./test-utils";
+
+function PlayerRouteProbe() {
+  const location = useLocation();
+  return (
+    <div>
+      <span>Player studio</span>
+      <span>{`nav:${location.pathname}${location.search}`}</span>
+    </div>
+  );
+}
 
 const bloomItems: RecentBloomItem[] = [
   {
@@ -48,7 +58,7 @@ function renderHistory(initialEntry = "/history") {
       <MemoryRouter initialEntries={[initialEntry]}>
         <Routes>
           <Route path="/history" element={<HistoryPage />} />
-          <Route path="/player" element={<div>Player studio</div>} />
+          <Route path="/player" element={<PlayerRouteProbe />} />
         </Routes>
       </MemoryRouter>
     </QueryProvider>,
@@ -159,20 +169,12 @@ describe("HistoryPage", () => {
     );
   });
 
-  it("plays a recent bloom and opens the player", async () => {
+  it("opens the player with a play handoff for a recent bloom", async () => {
     const user = userEvent.setup();
     vi.spyOn(apiClient, "getRecentBlooms").mockResolvedValue({
       items: bloomItems,
     });
-    const playSpy = vi.spyOn(apiClient, "play").mockResolvedValue({
-      state: "playing",
-      active_track: null,
-      queue: [],
-      queue_index: null,
-      volume: { level: 0.8 },
-      shuffle: false,
-      repeat_mode: "off",
-    });
+    const playSpy = vi.spyOn(apiClient, "play");
 
     renderHistory();
 
@@ -180,8 +182,10 @@ describe("HistoryPage", () => {
       await screen.findByRole("button", { name: "Play Sunbeam Carousel" }),
     );
 
-    expect(playSpy).toHaveBeenCalledWith("demo-track-002");
-    expect(await screen.findByText("Player studio")).toBeInTheDocument();
+    expect(playSpy).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText("nav:/player?play=demo-track-002"),
+    ).toBeInTheDocument();
   });
 
   it("queues a recent bloom and shows confirmation", async () => {

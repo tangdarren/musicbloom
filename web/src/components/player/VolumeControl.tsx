@@ -27,10 +27,16 @@ export function VolumeControl({
 
   const toggleMute = () => {
     if (muted) {
-      onChange(lastAudibleLevelRef.current);
+      const restore =
+        lastAudibleLevelRef.current > 0
+          ? lastAudibleLevelRef.current
+          : DEFAULT_UNMUTE_LEVEL;
+      onChange(restore);
       return;
     }
-    lastAudibleLevelRef.current = level;
+    if (level > 0) {
+      lastAudibleLevelRef.current = level;
+    }
     onChange(0);
   };
 

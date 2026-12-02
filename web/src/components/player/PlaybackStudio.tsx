@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../../api/client";
 import { usePlaybackMode } from "../../player/PlaybackModeContext";
 import { PlaybackModeSelector } from "./PlaybackModeSelector";
+import { PlayTrackFromQuery } from "./PlayTrackFromQuery";
 import { SpotifyVisualPlayer } from "./SpotifyVisualPlayer";
 import { VisualPlayer } from "./VisualPlayer";
 
@@ -19,6 +20,7 @@ export function PlaybackStudio() {
 
   return (
     <div className="playback-studio">
+      <PlayTrackFromQuery />
       <PlaybackModeSelector
         mode={mode}
         spotifyConnected={spotifyConnected}

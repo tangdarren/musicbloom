@@ -87,13 +87,11 @@ function groupByDate(items: RecentBloomItem[]): Array<{
   }));
 }
 
-function actionErrorMessage(error: unknown, action: "play" | "queue"): string {
+function actionErrorMessage(error: unknown): string {
   if (error instanceof Error && error.message.trim()) {
     return error.message;
   }
-  return action === "play"
-    ? "Unable to play this track. Please try again."
-    : "Unable to queue this track. Please try again.";
+  return "Unable to queue this track. Please try again.";
 }
 
 function BloomHistoryItem({
@@ -175,20 +173,6 @@ export function HistoryPage() {
     (notesQuery.data?.items ?? []).map((note) => [note.track_id, note.body]),
   );
 
-  const playMutation = useMutation({
-    mutationFn: (trackId: string) => apiClient.play(trackId),
-    onMutate: () => {
-      setActionError(null);
-      setQueueFeedback(null);
-    },
-    onSuccess: () => {
-      void navigate("/player");
-    },
-    onError: (error) => {
-      setActionError(actionErrorMessage(error, "play"));
-    },
-  });
-
   const queueMutation = useMutation({
     mutationFn: (trackId: string) => apiClient.queueTrack(trackId),
     onMutate: () => {
@@ -202,11 +186,16 @@ export function HistoryPage() {
       setQueueFeedback(`Queued ${title}.`);
     },
     onError: (error) => {
-      setActionError(actionErrorMessage(error, "queue"));
+      setActionError(actionErrorMessage(error));
     },
   });
 
-  const isBusy = playMutation.isPending || queueMutation.isPending;
+  const playFromHistory = (trackId: string) => {
+    setActionError(null);
+    setQueueFeedback(null);
+    // Hand off to the player so audio syncs through PlayerProvider.
+    void navigate(`/player?play=${encodeURIComponent(trackId)}`);
+  };
 
   const groups = useMemo(
     () => groupByDate(historyQuery.data?.items ?? []),
@@ -256,10 +245,8 @@ export function HistoryPage() {
                     key={item.id}
                     item={item}
                     note={notesByTrack.get(item.track_id) ?? null}
-                    isBusy={isBusy}
-                    onPlay={(trackId) => {
-                      playMutation.mutate(trackId);
-                    }}
+                    isBusy={queueMutation.isPending}
+                    onPlay={playFromHistory}
                     onQueue={(trackId) => {
                       queueMutation.mutate(trackId);
                     }}

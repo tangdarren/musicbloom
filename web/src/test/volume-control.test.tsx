@@ -52,4 +52,14 @@ describe("VolumeControl", () => {
     expect(screen.getByRole("button", { name: "Mute volume" })).toBeDisabled();
     expect(screen.getByRole("slider", { name: "Volume" })).toBeDisabled();
   });
+
+  it("unmutes to the default level when no audible level was remembered", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+
+    render(<VolumeControl level={0} onChange={onChange} />);
+
+    await user.click(screen.getByRole("button", { name: "Unmute volume" }));
+    expect(onChange).toHaveBeenCalledWith(0.8);
+  });
 });

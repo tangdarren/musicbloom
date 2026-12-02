@@ -373,6 +373,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Hydrate the local audio element once from the server session (e.g. after
+  // navigating to the player following Play from Recent Blooms).
+  const hasHydratedAudioRef = useRef(false);
+  useEffect(() => {
+    const session = sessionQuery.data;
+    if (!session || hasHydratedAudioRef.current) {
+      return;
+    }
+    hasHydratedAudioRef.current = true;
+    void syncAudioToSession(session, session.state === "playing");
+  }, [sessionQuery.data, syncAudioToSession]);
+
   const playTrack = useCallback(
     async (trackId: string) => {
       await playMutation.mutateAsync(trackId);
