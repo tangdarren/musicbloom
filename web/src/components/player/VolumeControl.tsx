@@ -27,11 +27,11 @@ export function VolumeControl({
 
   const toggleMute = () => {
     if (muted) {
-      const restore =
+      onChange(
         lastAudibleLevelRef.current > 0
           ? lastAudibleLevelRef.current
-          : DEFAULT_UNMUTE_LEVEL;
-      onChange(restore);
+          : DEFAULT_UNMUTE_LEVEL,
+      );
       return;
     }
     if (level > 0) {
@@ -45,11 +45,7 @@ export function VolumeControl({
       <label htmlFor={sliderId}>Volume</label>
       <button
         type="button"
-        className={
-          muted
-            ? "volume-control__mute is-muted"
-            : "volume-control__mute"
-        }
+        className={`volume-control__mute${muted ? " is-muted" : ""}`}
         aria-pressed={muted}
         aria-label={muted ? "Unmute volume" : "Mute volume"}
         disabled={disabled}

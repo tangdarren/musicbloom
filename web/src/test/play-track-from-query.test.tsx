@@ -7,7 +7,10 @@ import { PlayTrackFromQuery } from "../components/player/PlayTrackFromQuery";
 import { PlaybackModeProvider } from "../player/PlaybackModeContext";
 import { PlayerProvider } from "../player/PlayerContext";
 import { QueryProvider } from "../providers/QueryProvider";
-import { createTestQueryClient } from "./test-utils";
+import {
+  createIdlePlayerSession,
+  createTestQueryClient,
+} from "./test-utils";
 
 function renderWithPlayQuery(initialEntry: string) {
   return render(
@@ -37,15 +40,9 @@ describe("PlayTrackFromQuery", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     window.localStorage.setItem("musicbloom-playback-mode", "spotify");
-    vi.spyOn(apiClient, "getPlayerSession").mockResolvedValue({
-      state: "stopped",
-      active_track: null,
-      queue: [],
-      queue_index: null,
-      volume: { level: 0.8 },
-      shuffle: false,
-      repeat_mode: "off",
-    });
+    vi.spyOn(apiClient, "getPlayerSession").mockResolvedValue(
+      createIdlePlayerSession(),
+    );
     vi.spyOn(apiClient, "getTracks").mockResolvedValue({
       items: [],
       total: 0,
@@ -56,15 +53,9 @@ describe("PlayTrackFromQuery", () => {
   });
 
   it("forces demo mode and plays the requested track from the query string", async () => {
-    const playSpy = vi.spyOn(apiClient, "play").mockResolvedValue({
-      state: "playing",
-      active_track: null,
-      queue: [],
-      queue_index: null,
-      volume: { level: 0.8 },
-      shuffle: false,
-      repeat_mode: "off",
-    });
+    const playSpy = vi
+      .spyOn(apiClient, "play")
+      .mockResolvedValue(createIdlePlayerSession({ state: "playing" }));
 
     renderWithPlayQuery("/player?play=demo-track-002");
 

@@ -7,7 +7,7 @@ import { apiClient } from "../api/client";
 import type { RecentBloomItem } from "../api/types";
 import { HistoryPage } from "../pages/HistoryPage";
 import { QueryProvider } from "../providers/QueryProvider";
-import { createTestQueryClient } from "./test-utils";
+import { createIdlePlayerSession, createTestQueryClient } from "./test-utils";
 
 function PlayerRouteProbe() {
   const location = useLocation();
@@ -193,15 +193,9 @@ describe("HistoryPage", () => {
     vi.spyOn(apiClient, "getRecentBlooms").mockResolvedValue({
       items: bloomItems,
     });
-    const queueSpy = vi.spyOn(apiClient, "queueTrack").mockResolvedValue({
-      state: "stopped",
-      active_track: null,
-      queue: [],
-      queue_index: null,
-      volume: { level: 0.8 },
-      shuffle: false,
-      repeat_mode: "off",
-    });
+    const queueSpy = vi
+      .spyOn(apiClient, "queueTrack")
+      .mockResolvedValue(createIdlePlayerSession());
 
     renderHistory();
 

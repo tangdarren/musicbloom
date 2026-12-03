@@ -123,6 +123,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const progressIntervalRef = useRef<number | null>(null);
   const lastProgressBucketRef = useRef<number | null>(null);
   const startedTrackRef = useRef<string | null>(null);
+  const hasHydratedAudioRef = useRef(false);
 
   const [localPositionMs, setLocalPositionMs] = useState(0);
   const [audioAvailable, setAudioAvailable] = useState(false);
@@ -373,9 +374,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Hydrate the local audio element once from the server session (e.g. after
-  // navigating to the player following Play from Recent Blooms).
-  const hasHydratedAudioRef = useRef(false);
   useEffect(() => {
     const session = sessionQuery.data;
     if (!session || hasHydratedAudioRef.current) {

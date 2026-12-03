@@ -87,11 +87,19 @@ function groupByDate(items: RecentBloomItem[]): Array<{
   }));
 }
 
-function actionErrorMessage(error: unknown): string {
+function queueErrorMessage(error: unknown): string {
   if (error instanceof Error && error.message.trim()) {
     return error.message;
   }
   return "Unable to queue this track. Please try again.";
+}
+
+interface BloomHistoryItemProps {
+  item: RecentBloomItem;
+  note: string | null;
+  isBusy: boolean;
+  onPlay: (trackId: string) => void;
+  onQueue: (trackId: string) => void;
 }
 
 function BloomHistoryItem({
@@ -100,13 +108,7 @@ function BloomHistoryItem({
   isBusy,
   onPlay,
   onQueue,
-}: {
-  item: RecentBloomItem;
-  note: string | null;
-  isBusy: boolean;
-  onPlay: (trackId: string) => void;
-  onQueue: (trackId: string) => void;
-}) {
+}: BloomHistoryItemProps) {
   const artworkSrc = resolveMediaPath(item.artwork);
   const actionsDisabled = isBusy || !item.playable_in_demo_mode;
 
@@ -161,6 +163,11 @@ export function HistoryPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [queueFeedback, setQueueFeedback] = useState<string | null>(null);
 
+  const clearActionMessages = () => {
+    setActionError(null);
+    setQueueFeedback(null);
+  };
+
   const historyQuery = useQuery({
     queryKey: RECENT_BLOOMS_KEY,
     queryFn: () => apiClient.getRecentBlooms(),
@@ -175,10 +182,7 @@ export function HistoryPage() {
 
   const queueMutation = useMutation({
     mutationFn: (trackId: string) => apiClient.queueTrack(trackId),
-    onMutate: () => {
-      setActionError(null);
-      setQueueFeedback(null);
-    },
+    onMutate: clearActionMessages,
     onSuccess: (_session, trackId) => {
       const title =
         historyQuery.data?.items.find((item) => item.track_id === trackId)
@@ -186,14 +190,12 @@ export function HistoryPage() {
       setQueueFeedback(`Queued ${title}.`);
     },
     onError: (error) => {
-      setActionError(actionErrorMessage(error));
+      setActionError(queueErrorMessage(error));
     },
   });
 
   const playFromHistory = (trackId: string) => {
-    setActionError(null);
-    setQueueFeedback(null);
-    // Hand off to the player so audio syncs through PlayerProvider.
+    clearActionMessages();
     void navigate(`/player?play=${encodeURIComponent(trackId)}`);
   };
 
@@ -247,9 +249,7 @@ export function HistoryPage() {
                     note={notesByTrack.get(item.track_id) ?? null}
                     isBusy={queueMutation.isPending}
                     onPlay={playFromHistory}
-                    onQueue={(trackId) => {
-                      queueMutation.mutate(trackId);
-                    }}
+                    onQueue={queueMutation.mutate}
                   />
                 ))}
               </ul>

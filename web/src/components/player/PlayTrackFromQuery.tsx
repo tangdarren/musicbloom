@@ -4,10 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { usePlaybackMode } from "../../player/PlaybackModeContext";
 import { usePlayer } from "../../player/usePlayer";
 
-/**
- * Starts demo playback when the player is opened with ?play=<trackId>
- * (e.g. Replay from Recent Blooms).
- */
+/** Starts demo playback when opened with `?play=<trackId>`. */
 export function PlayTrackFromQuery() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { mode, setMode } = usePlaybackMode();
@@ -31,11 +28,9 @@ export function PlayTrackFromQuery() {
       mode !== "demo" ||
       isLoading ||
       isError ||
-      !session
+      !session ||
+      startedForRef.current === pendingPlayTrackId
     ) {
-      return;
-    }
-    if (startedForRef.current === pendingPlayTrackId) {
       return;
     }
 
@@ -46,9 +41,7 @@ export function PlayTrackFromQuery() {
       setSearchParams(
         (current) => {
           const next = new URLSearchParams(current);
-          if (next.get("play") === trackId) {
-            next.delete("play");
-          }
+          next.delete("play");
           return next;
         },
         { replace: true },

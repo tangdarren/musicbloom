@@ -729,6 +729,7 @@
 
 .track-browser__actions button,
 .favorites-panel__actions button,
+.recent-blooms__actions button,
 .bloom-lists-panel button,
 .queue-list__item button {
   border: 1px solid var(--color-border);
@@ -741,6 +742,7 @@
 
 .track-browser__actions button:focus-visible,
 .favorites-panel__actions button:focus-visible,
+.recent-blooms__actions button:focus-visible,
 .bloom-lists-panel button:focus-visible,
 .queue-list__item button:focus-visible,
 .favorite-toggle:focus-visible {
@@ -750,6 +752,7 @@
 
 .track-browser__actions button:disabled,
 .favorites-panel__actions button:disabled,
+.recent-blooms__actions button:disabled,
 .bloom-lists-panel button:disabled,
 .favorite-toggle:disabled {
   opacity: 0.55;
