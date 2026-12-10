@@ -139,6 +139,36 @@ describe("VisualPlayer", () => {
     });
   });
 
+  it("does not pause playback when muting volume", async () => {
+    const active = buildActiveTrack();
+    vi.spyOn(apiClient, "play").mockResolvedValue(buildSession(active));
+    const setVolumeSpy = vi
+      .spyOn(apiClient, "setVolume")
+      .mockImplementation(async (level) => ({
+        ...buildSession(active),
+        volume: { level },
+      }));
+    const pauseSpy = vi.spyOn(HTMLMediaElement.prototype, "pause");
+    const user = userEvent.setup();
+
+    renderPlayer();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Play Morning Dew Waltz" }),
+    );
+    await waitFor(() => {
+      expect(apiClient.play).toHaveBeenCalledWith("demo-track-001");
+    });
+
+    pauseSpy.mockClear();
+    await user.click(screen.getByRole("button", { name: "Mute volume" }));
+
+    await waitFor(() => {
+      expect(setVolumeSpy).toHaveBeenCalledWith(0);
+    });
+    expect(pauseSpy).not.toHaveBeenCalled();
+  });
+
   it("shows unavailable audio messaging for fictional demo URLs", async () => {
     vi.spyOn(apiClient, "play").mockResolvedValue(
       buildSession({

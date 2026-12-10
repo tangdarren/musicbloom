@@ -219,7 +219,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setAudioAvailable(true);
       setAudioError(null);
 
-      if (shouldPlay && session.state === "playing") {
+      if (session.state === "playing") {
+        // Volume/seek/etc. sync with shouldPlay=false; do not pause an
+        // already-playing session when only metadata like volume changed.
+        if (!shouldPlay) {
+          return;
+        }
         try {
           await audio.play();
           if (startedTrackRef.current !== track.track_id) {
@@ -230,9 +235,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         } catch {
           setAudioError("Playback requires a click on play.");
         }
-      } else {
-        audio.pause();
+        return;
       }
+
+      audio.pause();
     },
     [reportListeningEvent],
   );
